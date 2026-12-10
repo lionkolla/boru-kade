@@ -1151,13 +1151,14 @@ async function fbRoom(){
   const db=firebase.database();
   return{join:async name=>{
     const me='p'+Math.random().toString(36).slice(2,9),ref=db.ref('rooms/'+name),mine=ref.child(me);
-    let local={},peers=[],cbs=[],lostT=null;
+    let local={},peers=[],cbs=[],lostT=null;const E=m=>{const e=document.getElementById('err');if(e)e.textContent=m};const why=er=>'Firebase: '+((er&&er.code)||er)+(er&&/permission/i.test(er.code||er.message||'')?' — database rules update කරන්න':'');
+    try{await mine.set({p:'{}',t:firebase.database.ServerValue.TIMESTAMP})}catch(er){E(why(er));throw er}
     mine.onDisconnect().remove();
-    const onVal=ref.on('value',sn=>{const v=sn.val()||{};peers=Object.keys(v).map(k=>{let pr={};try{pr=JSON.parse(v[k].p||'{}')}catch(e){}return{peer:k,sameTab:k===me,presence:pr}});cbs.slice().forEach(f=>f.cb())});
+    const onVal=ref.on('value',sn=>{const v=sn.val()||{};peers=Object.keys(v).map(k=>{let pr={};try{pr=JSON.parse(v[k].p||'{}')}catch(e){}return{peer:k,sameTab:k===me,presence:pr}});cbs.slice().forEach(f=>f.cb())},er=>E(why(er)));
     const conn=db.ref('.info/connected');
     const onConn=conn.on('value',sn=>{if(sn.val()){clearTimeout(lostT);lostT=null}else if(!lostT)lostT=setTimeout(()=>cbs.slice().forEach(f=>f.lost&&f.lost()),9000)});
     return{
-      presence:o=>{Object.assign(local,o);return mine.set({p:JSON.stringify(local),t:firebase.database.ServerValue.TIMESTAMP})},
+      presence:o=>{Object.assign(local,o);return mine.set({p:JSON.stringify(local),t:firebase.database.ServerValue.TIMESTAMP}).catch(er=>{E(why(er));throw er})},
       peers:()=>peers,
       onPeers:(cb,lost)=>{const f={cb,lost};cbs.push(f);setTimeout(cb,0);return()=>{cbs=cbs.filter(x=>x!==f)}},
       leave:async()=>{clearTimeout(lostT);ref.off('value',onVal);conn.off('value',onConn);cbs=[];try{await mine.remove()}catch(e){}}
@@ -1181,7 +1182,7 @@ async function enter(code,asHost){
   $('err').textContent='Connect වෙනවා...';
   roomApi=await roomReady;
   if(!roomApi){$('err').textContent='මෙතන online play නෑ. Claude එකට sign in වෙලා artifact එක open කරන්න, නැත්නම් bots එක්ක ගහන්න.';return}
-  try{R=await roomApi.join('bk-'+code.toLowerCase())}catch(e){R=null;$('err').textContent='Room එකට යන්න බැරි වුනා. ආයෙ try කරන්න.';return}
+  try{R=await roomApi.join('bk-'+code.toLowerCase())}catch(e){R=null;$('err').textContent='Room එකට යන්න බැරි වුනා. '+($('err').textContent||'ආයෙ try කරන්න.');return}
   $('err').textContent='';mode=asHost?'host':'guest';myPeer=null;actN=0;
   await R.presence({n:nick(),ch:myChar,host:asHost,g:null,a:null}).catch(()=>{});
   $('code').textContent=code;$('bStart').style.display=asHost?'':'none';$('wait').style.display=asHost?'none':'';

@@ -1141,7 +1141,7 @@ paintPicker();
 try{$('nick').value=localStorage.getItem('bk-nick')||''}catch(e){}
 $('nick').onchange=()=>{try{localStorage.setItem('bk-nick',nick())}catch(e){}};
 let roomApi=null;
-const FBCFG={apiKey:"AIzaSyBysPhYO0TMY__rbjRuoXdmNF8dTBhCt8w",authDomain:"boru-kade.firebaseapp.com",databaseURL:"https://boru-kade-default-rtdb.firebaseio.com",projectId:"boru-kade",storageBucket:"boru-kade.firebasestorage.app",messagingSenderId:"153800737865",appId:"1:153800737865:web:704dc896a5680dd11a6b98"};
+const FBCFG={apiKey:"AIzaSyBysPhYO0TMY__rbjRuoXdmNF8dTBhCt8w",authDomain:"boru-kade.firebaseapp.com",databaseURL:"https://boru-kade-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"boru-kade",storageBucket:"boru-kade.firebasestorage.app",messagingSenderId:"153800737865",appId:"1:153800737865:web:704dc896a5680dd11a6b98"};
 // Firebase Realtime Database room: same interface as the artifact 'room' capability (join/presence/peers/onPeers/leave)
 async function fbRoom(){
   const load=u=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});

@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        "$peer": {
+          ".write": "auth != null",
+          "p": { ".validate": "newData.isString() && newData.val().length < 60000" }
+        }
+      }
+    }
+  }
+}

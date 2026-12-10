@@ -1141,7 +1141,29 @@ paintPicker();
 try{$('nick').value=localStorage.getItem('bk-nick')||''}catch(e){}
 $('nick').onchange=()=>{try{localStorage.setItem('bk-nick',nick())}catch(e){}};
 let roomApi=null;
-const roomReady=(async()=>{try{return window.claude&&window.claude.use?await window.claude.use('room'):null}catch(e){return null}})();
+const FBCFG={apiKey:"AIzaSyBysPhYO0TMY__rbjRuoXdmNF8dTBhCt8w",authDomain:"boru-kade.firebaseapp.com",databaseURL:"https://boru-kade-default-rtdb.firebaseio.com",projectId:"boru-kade",storageBucket:"boru-kade.firebasestorage.app",messagingSenderId:"153800737865",appId:"1:153800737865:web:704dc896a5680dd11a6b98"};
+// Firebase Realtime Database room: same interface as the artifact 'room' capability (join/presence/peers/onPeers/leave)
+async function fbRoom(){
+  const load=u=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+  const B='https://www.gstatic.com/firebasejs/10.12.2/';
+  await load(B+'firebase-app-compat.js');await load(B+'firebase-auth-compat.js');await load(B+'firebase-database-compat.js');
+  const app=firebase.initializeApp(FBCFG);await app.auth().signInAnonymously();
+  const db=firebase.database();
+  return{join:async name=>{
+    const me='p'+Math.random().toString(36).slice(2,9),ref=db.ref('rooms/'+name),mine=ref.child(me);
+    let local={},peers=[],cbs=[],lostT=null;
+    mine.onDisconnect().remove();
+    const onVal=ref.on('value',sn=>{const v=sn.val()||{};peers=Object.keys(v).map(k=>{let pr={};try{pr=JSON.parse(v[k].p||'{}')}catch(e){}return{peer:k,sameTab:k===me,presence:pr}});cbs.slice().forEach(f=>f.cb())});
+    const conn=db.ref('.info/connected');
+    const onConn=conn.on('value',sn=>{if(sn.val()){clearTimeout(lostT);lostT=null}else if(!lostT)lostT=setTimeout(()=>cbs.slice().forEach(f=>f.lost&&f.lost()),9000)});
+    return{
+      presence:o=>{Object.assign(local,o);return mine.set({p:JSON.stringify(local),t:firebase.database.ServerValue.TIMESTAMP})},
+      peers:()=>peers,
+      onPeers:(cb,lost)=>{const f={cb,lost};cbs.push(f);setTimeout(cb,0);return()=>{cbs=cbs.filter(x=>x!==f)}},
+      leave:async()=>{clearTimeout(lostT);ref.off('value',onVal);conn.off('value',onConn);cbs=[];try{await mine.remove()}catch(e){}}
+    }}}
+}
+const roomReady=(async()=>{try{if(window.claude&&window.claude.use){const r=await window.claude.use('room');if(r)return r}}catch(e){}try{return await fbRoom()}catch(e){return null}})();
 let lobbyPlayers=[];
 function seatsFrom(humans){
   const used=[],chs=humans.map(h=>{let c=Number.isInteger(h.ch)&&h.ch>=0&&h.ch<4?h.ch:0;if(used.includes(c))c=[0,1,2,3].find(k=>!used.includes(k));used.push(c);return c});
@@ -1206,7 +1228,7 @@ $('bHow').onclick=()=>show('how');
 $('bShare').onclick=()=>{if(V)shareCard()};
 $('shClose').onclick=()=>$('shareView').classList.remove('on');
 $('shShare').onclick=async()=>{try{const b=await (await fetch(shareCard.url)).blob(),f=new File([b],'boru-kade.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Boru Kade'});return}}catch(e){}
-  try{const d=window.claude&&await window.claude.use('downloads');if(d){const b=await (await fetch(shareCard.url)).blob();await d.save({filename:'boru-kade.png',data:b})}}catch(e){}};
+  try{const d=window.claude&&await window.claude.use('downloads');const b=await (await fetch(shareCard.url)).blob();if(d){await d.save({filename:'boru-kade.png',data:b})}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='boru-kade.png';document.body.appendChild(a);a.click();a.remove()}}catch(e){}};
 $('eye').onclick=()=>$('menu').classList.toggle('peek');
 $('view').onclick=()=>$('menu').classList.add('peek');
 const loadSc=()=>{try{return JSON.parse(localStorage.getItem('bk-score')||'{}')}catch(e){return{}}};

@@ -15,6 +15,14 @@ button:disabled{opacity:.35}
 button.alt{background:#3a261a;color:#fbeed5;border:1px solid #7a5434}
 button.red{background:#d63a24;color:#fff}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* bigger UI on PC / large screens */
+:root{--u:1}
+#menu>#sign,#menu>#pickT,#menu>#picker,#menu>#board,#bottom,#top,#timer,#toast,#tut,#msg,#vadai,#how>*,#lobby>*,#over>*{zoom:var(--u)}
+#msg{max-width:calc(94vw/var(--u))}
+#mus{top:calc(60px*var(--u))}
+.tag{font-size:calc(12px*var(--u))}
+.bub{font-size:calc(13px*var(--u))}
 </style>
 </head>
 <body>
@@ -645,6 +653,7 @@ function menuChat(now){
   if(now>chatAt){chatAt=now+3400;chatWho=(chatWho+1+rnd(3))%4;box.textContent='';chatEl=el('div','bub',CHAT[chatWho][rnd(3)]);box.appendChild(chatEl);if(chatWho===2){menuFolk[2].target=V3(camBase.x*.2,1.5,2);menuFolk[2].point=now+2200}}
   if(chatEl){const q=menuFolk[chatWho].grp.position,v=V3(q.x,2.0,q.z).project(cam);chatEl.style.left=Math.max(70,Math.min(innerWidth-70,(v.x+1)/2*innerWidth))+'px';chatEl.style.top=Math.max(120,(1-v.y)/2*innerHeight-30)+'px'}
 }
+function setU(){const u=Math.max(1,Math.min(1.8,Math.min(innerWidth/760,innerHeight/540)));document.documentElement.style.setProperty('--u',innerWidth>=760&&innerHeight>=480?u.toFixed(2):'1')}setU();addEventListener('resize',setU);
 function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;
   const tall=cam.aspect<1;cam.fov=tall?Math.min(80,2*Math.atan(Math.tan(32*Math.PI/180)/cam.aspect)*180/Math.PI):55;
   const at=[[tall?-1.12:-1.5,tall?-1.62:-1.1],[0,-2.1],[tall?1.12:1.5,tall?-1.62:-1.1]];

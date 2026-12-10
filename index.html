@@ -443,7 +443,7 @@ function makePerson(ch){
   const cloth=ch===0?M(0xe9dcd6):ch===1?M(0xffffff,{map:hawaii(),roughness:.7}):nenda?M(0xffffff,{map:floral(),roughness:.75}):M(0xd8dfe8);
   const lathe=pts=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),22);
   const torso=add(lathe(nenda?[[0,.72],[.33,.74],[.3,.98],[.325,1.2],[.29,1.32],[.14,1.4],[0,1.41]]:mud?[[0,.72],[.31,.74],[.33,.98],[.36,1.2],[.31,1.32],[.14,1.4],[0,1.41]]:[[0,.72],[.24,.74],[.215,.98],[.27,1.24],[.255,1.33],[.12,1.4],[0,1.41]]),cloth,0,0,0,body);torso.scale.z=nenda?.84:mud?.95:.74;
-  add(C(.075,.085,.12),skin,0,1.43,0,body);
+  add(C(.1,.13,.22),skin,0,1.45,0,body);
   if(mud){
     const chk=canvas(256,256,g=>{g.fillStyle='#6b2a70';g.fillRect(0,0,256,256);for(let i=0;i<256;i+=64){g.fillStyle='rgba(245,238,250,.8)';g.fillRect(i+8,0,22,256);g.fillRect(0,i+8,256,22)}g.fillStyle='rgba(200,40,50,.9)';for(let i=0;i<256;i+=64){g.fillRect(i+42,0,4,256);g.fillRect(0,i+42,256,4)}for(let i=0;i<300;i++)disc(g,rnd(256),rnd(256),2+rnd(5),2+rnd(4),'rgba(20,0,30,.14)')});
     const sar=tex(chk);sar.wrapS=sar.wrapT=THREE.RepeatWrapping;sar.repeat.set(3,1);const sm=M(0xffffff,{map:sar,roughness:.9});
